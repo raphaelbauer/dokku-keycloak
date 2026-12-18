@@ -33,5 +33,7 @@ else
     echo "[ERROR] Could not find database configuration in DATABASE_URL variable. Did you properly setup and link postgres?"
 fi
 
-# Simply continue with the original entrypoint script
-/opt/keycloak/bin/kc.sh start
+# Simply continue with the original entrypoint script.
+# exec replaces this shell, so Keycloak runs as PID 1 and receives the
+# SIGTERM that Dokku sends when it stops the old container on redeploy.
+exec /opt/keycloak/bin/kc.sh start
