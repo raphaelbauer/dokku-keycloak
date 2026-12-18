@@ -23,10 +23,12 @@ docker run -d --name kc-smoke-app --network kc-smoke-net -p 18080:8080 \
   -e KC_HOSTNAME=localhost dokku-keycloak-smoke
 # wait for "Keycloak <version> ... started" in `docker logs kc-smoke-app`, then:
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:18080/realms/master   # expect 200
+docker logs kc-smoke-app 2>&1 | grep -c secret123                               # expect 0 (password never logged)
 docker rm -f kc-smoke-app kc-smoke-db && docker network rm kc-smoke-net
 ```
 
 ## Gotchas
 
 - The `DATABASE_URL` regex in `dokku-kc.sh` only accepts alphanumeric passwords. Dokku's postgres plugin generates those, but a hand-made URL with special characters will silently skip the DB setup.
+- Never echo `DATABASE_URL` or `KC_DB_PASSWORD` in `dokku-kc.sh`. Container output is shown in every `git push dokku` and in `dokku logs`.
 - Commit messages follow the style `Bump Keycloak to <version>`.
